@@ -1,7 +1,6 @@
-# Task 1 - Users and Groups
 #!/usr/bin/env bash
-# Provision five sample employee accounts and software-team groups for TechNova Solutions.
-# Run on Ubuntu as root: sudo ./scripts/setup_users_groups.sh
+# Task 1 - Users and Groups for TechNova Solutions
+# Run on Ubuntu as root: sudo ./task1-users/task1.sh
 set -Eeuo pipefail
 
 readonly COMPANY_ROOT="${COMPANY_ROOT:-/srv/technova}"
@@ -11,9 +10,9 @@ log() { printf '[INFO] %s\n' "$*"; }
 die() { printf '[ERROR] %s\n' "$*" >&2; exit 1; }
 
 [[ "${EUID}" -eq 0 ]] || die "Run this script with sudo or as root."
-command -v useradd >/dev/null || die "useradd is required."
-command -v groupadd >/dev/null || die "groupadd is required."
-command -v usermod >/dev/null || die "usermod is required."
+for command_name in useradd groupadd usermod id getent install; do
+  command -v "$command_name" >/dev/null || die "Required command not found: ${command_name}"
+done
 
 # Team group -> sample employee login name.
 declare -A TEAM_USERS=(
@@ -60,7 +59,7 @@ for team in "${!TEAM_USERS[@]}"; do
   log "Prepared ${directory} (owner root:${team}, mode 2770)"
 done
 
-printf '\nProvisioning summary (id output):\n'
+printf '\nTask 1 summary (id output):\n'
 for username in "${TEAM_USERS[@]}"; do
   id "$username"
 done
@@ -68,7 +67,7 @@ done
 cat <<'NOTICE'
 
 Next steps:
-  1. Set individual passwords interactively, for example: sudo passwd sara
-  2. Test access by switching users; do not put passwords in this script.
-  3. Review docs/IMPLEMENTATION_EN.md for command and permissions notes.
+  1. Set passwords interactively, for example: sudo passwd sara
+  2. Test team access using accounts from different teams.
+  3. Read task1-users/README.md for the account/group mapping and commands.
 NOTICE
